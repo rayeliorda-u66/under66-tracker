@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>IPF Worlds Road — 4-Day Powerlifting Tracker</title>
+  <!-- iOS Web App / Home Screen Metadata -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Worlds 148" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" />
+  <link id="faviconIcon" rel="icon" type="image/png" sizes="512x512" />
+  <link id="webManifest" rel="manifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            jp: ['Noto Sans JP', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            surface: 'rgba(248, 249, 251, 0.92)',
+            card: 'rgba(255, 255, 255, 0.86)',
+            cardHover: 'rgba(243, 244, 246, 0.95)',
+            borderSubtle: '#E5E7EB',
+            ink: '#0F1115',
+            accent: '#E11D48', // Offscript crimson red
+            accentSoft: 'rgba(225, 29, 72, 0.10)',
+            emeraldGlow: '#059669',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #FFFFFF;
+      color: #0F1115;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    /* iPhone 13 Pro Max Safe Area & Glassmorphism Cards */
+    .safe-header {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+    }
+    .safe-main {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6.5rem);
+    }
+    .safe-footer {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.65rem);
+    }
+    .frosted-card {
+      background-color: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .frosted-header {
+      background-color: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    /* Custom scrollbar for horizontal week strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.06); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .timer-pulse {
+      animation: pulseRing 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen safe-main select-none relative">
+
+  <!-- Fixed Offscript Character-at-Piano Vector Wallpaper -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden flex items-end justify-center" aria-hidden="true">
+    <svg viewBox="0 0 428 926" preserveAspectRatio="xMidYMax slice" class="w-full h-full max-w-[540px] opacity-[0.26]">
+      <rect width="428" height="926" fill="#FFFFFF" />
+      <!-- Offscript Black Silhouette Character -->
+      <g transform="translate(8, 28)">
+        <!-- Torso / Body -->
+        <path d="M 164 410 C 175 455, 198 505, 210 562 L 328 585 C 330 510, 326 425, 314 358 C 265 385, 212 400, 164 410 Z" fill="#0B0B0D" />
+        <!-- Wide Rounded-Triangular Head Silhouette -->
+        <path d="M 68 256 C 58 228, 92 204, 152 192 C 218 179, 305 186, 368 222 C 412 246, 416 286, 392 325 C 362 372, 305 426, 224 432 C 165 436, 134 396, 104 338 C 84 298, 76 278, 68 256 Z" fill="#0B0B0D" />
+        <!-- Left Pale-Yellow Oval Eye -->
+        <ellipse cx="166" cy="348" rx="36" ry="44" transform="rotate(-14 166 348)" fill="#FEF9C3" />
+        <!-- Left Black Pupil -->
+        <ellipse cx="174" cy="356" rx="18" ry="24" transform="rotate(-10 174 356)" fill="#0B0B0D" />
+        <!-- Right Pale-Yellow Oval Eye -->
+        <ellipse cx="272" cy="342" rx="46" ry="50" transform="rotate(14 272 342)" fill="#FEF9C3" />
+        <!-- Right Black Pupil -->
+        <ellipse cx="262" cy="350" rx="22" ry="26" transform="rotate(10 262 350)" fill="#0B0B0D" />
+        <!-- Left Raised Arm / Paw -->
+        <path d="M 185 438 C 148 430, 108 434, 104 464 C 100 492, 146 508, 198 502 Z" fill="#0B0B0D" />
+        <!-- Right Raised Paw Held Near Face with White Outline Accent -->
+        <path d="M 244 548 C 240 492, 236 438, 244 416 C 254 394, 288 396, 298 422 C 308 448, 304 510, 298 564 Z" fill="#0B0B0D" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" />
+      </g>
+
+      <!-- Hand-Drawn Perspective Piano Keys Across Lower Foreground -->
+      <g stroke="#0B0B0D" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Piano Bed Outer Perspective Edges -->
+        <path d="M -18 525 L 448 622 L 448 938 L 285 938 L -18 618 Z" fill="#FFFFFF" stroke-width="2.6" />
+        <path d="M -16 530 L 446 626" fill="none" stroke-width="1.5" opacity="0.7" />
+        <path d="M -18 614 L 292 936" fill="none" stroke-width="3" />
+
+        <!-- White Key Divider Lines in Perspective -->
+        <line x1="16" y1="533" x2="-12" y2="554" stroke-width="1.6" />
+        <line x1="48" y1="540" x2="-6" y2="582" stroke-width="1.7" />
+        <line x1="84" y1="548" x2="10" y2="615" stroke-width="1.8" />
+        <line x1="122" y1="556" x2="36" y2="648" stroke-width="1.8" />
+        <line x1="164" y1="565" x2="66" y2="686" stroke-width="1.9" />
+        <line x1="208" y1="574" x2="102" y2="728" stroke-width="2.0" />
+        <line x1="254" y1="584" x2="144" y2="774" stroke-width="2.1" />
+        <line x1="302" y1="594" x2="192" y2="824" stroke-width="2.2" />
+        <line x1="354" y1="605" x2="246" y2="880" stroke-width="2.3" />
+        <line x1="408" y1="616" x2="306" y2="934" stroke-width="2.4" />
+        <line x1="446" y1="654" x2="368" y2="936" stroke-width="2.4" />
+
+        <!-- Black Sharp/Flat Keys in Hand-Drawn Ink Perspective -->
+        <polygon points="8,531 28,535 -10,564 -18,554" fill="#0B0B0D" stroke-width="1.5" />
+        <polygon points="62,543 86,548 22,606 4,590" fill="#0B0B0D" stroke-width="1.8" />
+        <polygon points="104,552 130,558 58,638 38,622" fill="#0B0B0D" stroke-width="1.8" />
+        <polygon points="186,569 214,575 132,684 108,666" fill="#0B0B0D" stroke-width="2.0" />
+        <polygon points="234,579 264,586 176,722 150,702" fill="#0B0B0D" stroke-width="2.0" />
+        <polygon points="284,590 316,597 224,762 196,740" fill="#0B0B0D" stroke-width="2.1" />
+        <polygon points="384,611 418,618 324,832 292,808" fill="#0B0B0D" stroke-width="2.3" />
+        <polygon points="432,621 450,625 384,882 352,856" fill="#0B0B0D" stroke-width="2.3" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 frosted-header border-b border-borderSubtle px-4 pb-3 safe-header">
+    <div class="max-w-[428px] mx-auto flex items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-accentSoft text-accent border border-rose-500/25">
+            U66 / U69 • Road to Worlds
+          </span>
+          <span id="countdownBadge" class="text-[11px] font-bold text-gray-500"></span>
+        </div>
+        <h1 class="text-lg font-black tracking-tight text-ink mt-0.5">4-Day Strength Block</h1>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="btnSoundToggle" onclick="toggleSoundEffects()" aria-label="Toggle Sound Effects" class="p-2.5 rounded-xl bg-white border border-borderSubtle text-accent hover:bg-gray-50 active:scale-95 transition shadow-xs" title="Sound Effects">
+          <!-- Sound ON icon populated by JS -->
+        </button>
+        <button id="btnToday" onclick="jumpToToday()" class="px-3 py-2.5 rounded-xl bg-white border border-borderSubtle text-xs font-bold text-ink hover:bg-gray-50 active:scale-95 transition shadow-xs">
+          Today
+        </button>
+        <button onclick="openSettingsModal()" aria-label="Settings and 1RMs" class="p-2.5 rounded-xl bg-white border border-borderSubtle text-gray-700 hover:text-ink hover:bg-gray-50 active:scale-95 transition shadow-xs">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-[428px] mx-auto px-4 pt-3.5 space-y-3.5">
+
+    <!-- Goal & 1RM Progress Strip -->
+    <section class="frosted-card border border-borderSubtle rounded-2xl p-3.5 shadow-sm">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-gray-500">Lifts vs. Worlds Target</span>
+        <button onclick="openSettingsModal()" class="text-xs font-bold text-accent hover:underline">Edit Maxes</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5" id="liftStatsGrid">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- View Mode Switcher: Week Strip vs Full Monthly Calendar (Japanese Aesthetic) -->
+    <section class="frosted-card border border-borderSubtle rounded-2xl p-3.5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <button onclick="shiftCalendar(-1)" class="p-2 rounded-xl bg-surface border border-borderSubtle text-gray-700 hover:bg-gray-100 active:scale-95" aria-label="Previous">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div>
+            <h2 id="calendarTitle" class="text-sm font-black font-jp text-ink leading-tight tracking-tight">2026年 12月</h2>
+            <p id="blockCycleSubtitle" class="text-[11px] font-bold text-accent">Block 1 • Week 1 (Accumulation)</p>
+          </div>
+          <button onclick="shiftCalendar(1)" class="p-2 rounded-xl bg-surface border border-borderSubtle text-gray-700 hover:bg-gray-100 active:scale-95" aria-label="Next">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="flex items-center bg-gray-100 p-1 rounded-xl border border-borderSubtle">
+          <button id="tabWeek" onclick="setCalendarView('week')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-ink text-white shadow-xs">Week</button>
+          <button id="tabMonth" onclick="setCalendarView('month')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-gray-500">Month</button>
+        </div>
+      </div>
+
+      <!-- Week Strip Container -->
+      <div id="weekStripView" class="grid grid-cols-7 gap-1.5"></div>
+
+      <!-- Month Grid Container -->
+      <div id="monthGridView" class="hidden">
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-black font-jp text-gray-500 mb-1.5">
+          <div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div><div class="text-accent">日</div>
+        </div>
+        <div id="monthDaysGrid" class="grid grid-cols-7 gap-1"></div>
+        <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-borderSubtle text-[11px] text-gray-500 font-medium">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-accent"></span> Train (M/W/F/Su)</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600"></span> Done</span>
+          </div>
+          <button onclick="exportICS()" class="text-accent font-bold hover:underline flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Sync .ICS
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Day Workout / Rest Overview -->
+    <section id="workoutContainer" class="space-y-3.5">
+      <!-- Dynamically rendered workout card list or rest day view -->
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom Rest Timer Bar -->
+  <div class="fixed bottom-0 inset-x-0 z-30 frosted-header border-t border-borderSubtle px-4 pt-2.5 safe-footer shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+    <div class="max-w-[428px] mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div id="timerStatusIndicator" class="w-2.5 h-2.5 rounded-full bg-gray-300"></div>
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">Rest Timer</div>
+          <div id="timerDisplay" class="text-lg font-black tabular-nums text-ink leading-none">00:00</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="startRestTimer(90)" class="px-3 py-2.5 rounded-xl bg-white border border-borderSubtle text-xs font-extrabold text-ink hover:bg-gray-50 active:scale-95 transition shadow-xs">1:30</button>
+        <button onclick="startRestTimer(180)" class="px-3 py-2.5 rounded-xl bg-white border border-borderSubtle text-xs font-extrabold text-ink hover:bg-gray-50 active:scale-95 transition shadow-xs">3:00</button>
+        <button onclick="startRestTimer(240)" class="px-3 py-2.5 rounded-xl bg-white border border-borderSubtle text-xs font-extrabold text-ink hover:bg-gray-50 active:scale-95 transition shadow-xs">4:00</button>
+        <button id="btnStopTimer" onclick="stopRestTimer()" class="hidden px-3 py-2.5 rounded-xl bg-accentSoft border border-rose-500/30 text-xs font-extrabold text-accent active:scale-95 transition">Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & 1RM Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white border border-borderSubtle w-full max-w-[428px] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b border-borderSubtle pb-3">
+        <div>
+          <h3 class="text-base font-black text-ink">Training Maxes & Block Settings</h3>
+          <p class="text-xs text-gray-500 font-medium">Weights auto-calculate & round to 2.5 kg increments</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-xl bg-gray-100 text-gray-500 hover:text-ink">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-gray-500 mb-1">Squat 1RM (kg)</label>
+          <input id="inputSquat" type="number" step="2.5" class="w-full bg-gray-50 border border-borderSubtle rounded-xl px-3 py-2.5 text-sm font-black text-ink focus:outline-none focus:border-accent" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-gray-500 mb-1">Bench 1RM (kg)</label>
+          <input id="inputBench" type="number" step="2.5" class="w-full bg-gray-50 border border-borderSubtle rounded-xl px-3 py-2.5 text-sm font-black text-ink focus:outline-none focus:border-accent" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-gray-500 mb-1">Deadlift 1RM (kg)</label>
+          <input id="inputDeadlift" type="number" step="2.5" class="w-full bg-gray-50 border border-borderSubtle rounded-xl px-3 py-2.5 text-sm font-black text-ink focus:outline-none focus:border-accent" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-gray-500 mb-1">Bench Goal (kg)</label>
+          <input id="inputBenchGoal" type="number" step="0.5" class="w-full bg-gray-50 border border-borderSubtle rounded-xl px-3 py-2.5 text-sm font-black text-ink focus:outline-none focus:border-accent" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-gray-500 mb-1">Incline DB (kg/hand)</label>
+          <input id="inputInclineDB" type="number" step="2.5" class="w-full bg-gray-50 border border-borderSubtle rounded-xl px-3 py-2.5 text-sm font-black text-ink focus:outline-none focus:border-accent" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-gray-500 mb-1">Block Start Monday</label>
+          <input id="inputBlockStart" type="date" class="w-full bg-gray-50 border border-borderSubtle rounded-xl px-3 py-2.5 text-xs font-bold text-ink focus:outline-none focus:border-accent" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-gray-500 mb-1">IPF Qualifier Target</label>
+          <input id="inputTargetDate" type="date" class="w-full bg-gray-50 border border-borderSubtle rounded-xl px-3 py-2.5 text-xs font-bold text-ink focus:outline-none focus:border-accent" />
+        </div>
+      </div>
+
+      <div class="bg-gray-50 border border-borderSubtle rounded-xl p-3 text-xs text-gray-600 space-y-1">
+        <div class="font-extrabold text-ink">4-Week Wave Progression Logic:</div>
+        <p>• <span class="text-ink font-bold">Weeks 1–3:</span> +2.5 kg added each week on primary squat, bench, and deadlift sets.</p>
+        <p>• <span class="text-ink font-bold">Week 4:</span> Automatic deload (~67.5% intensity, reduced sets) for joint & CNS recovery.</p>
+        <p>• <span class="text-ink font-bold">Elbow Protection:</span> Zero dips or tricep extensions programmed.</p>
+      </div>
+
+      <div class="bg-rose-50/70 border border-rose-500/20 rounded-xl p-3 text-xs text-gray-700 space-y-1">
+        <div class="font-extrabold text-accent">Why iOS Shows "T" on Google Sites:</div>
+        <p>Google Sites embeds custom HTML inside a sandboxed iframe and uses its own site/title favicon on iOS Home Screen shortcuts, which often overrides <code class="text-[11px] font-bold">apple-touch-icon</code> tags inside the embed.</p>
+        <p>• <span class="text-ink font-bold">Best fix:</span> Host this standalone <code class="text-[11px] font-bold">index.html</code> directly (e.g., GitHub Pages or Netlify) and tap <span class="text-ink font-bold">Share → Add to Home Screen</span>.</p>
+        <p>• <span class="text-ink font-bold">If using Google Sites:</span> Set your Offscript cat image in <span class="text-ink font-bold">Google Sites → Settings (gear) → Logo / Favicon</span>, publish, remove the old shortcut, and re-add to Home Screen.</p>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button onclick="saveSettings()" class="flex-1 py-3 rounded-xl bg-accent text-white font-extrabold text-sm active:scale-98 transition shadow-sm">
+          Save & Recalculate
+        </button>
+        <button onclick="exportICS()" class="px-4 py-3 rounded-xl bg-gray-100 border border-borderSubtle text-ink font-extrabold text-xs active:scale-98 transition">
+          Export .ICS
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-ink text-white text-xs font-extrabold shadow-xl transition-opacity">
+    Saved!
+  </div>
+
+  <script>
+    /**
+     * IPF WORLDS ROAD — 4-DAY POWERLIFTING TRACKER
+     * Tailored for Mon / Wed / Fri / Sun schedule, 72-min session cap,
+     * elbow-safe pressing (no dips/tricep extensions), and 4-week wave progression.
+     */
+
+    const STORAGE_KEY = 'ipf_worlds_tracker_v1';
+
+    // Helper: format local YYYY-MM-DD reliably without timezone drift
+    function toDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    // Get Monday of the week containing `dateObj`
+    function getMondayOfWeek(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = d.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    // Round weight to nearest 2.5 kg plate increment
+    function roundTo2_5(kg) {
+      return Math.round(kg / 2.5) * 2.5;
+    }
+
+    const TODAY = new Date();
+    const TODAY_KEY = toDateKey(TODAY);
+    const DEFAULT_BLOCK_START = toDateKey(getMondayOfWeek(TODAY));
+
+    // Default user state calibrated to user's stats (S: 145, B: 130, D: 190, Goal Bench: 148)
+    const defaultState = {
+      maxes: {
+        squat: 145,
+        bench: 130,
+        deadlift: 190,
+        benchGoal: 148,
+        inclineDB: 42.5,
+      },
+      blockStart: DEFAULT_BLOCK_START,
+      targetDate: '2027-10-15',
+      soundEnabled: true,
+      logs: {}, // { [dateKey]: { completedSets: { [exIdx_setIdx]: true }, notes: '', actuals: {}, finished: bool } }
+    };
+
+    let appState = loadState();
+    let selectedDateKey = TODAY_KEY;
+    let calendarView = 'week'; // 'week' | 'month'
+    let displayedMonthDate = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+
+    /**
+     * Generate High-Resolution 512x512 Offscript Cat App Icon
+     * on an offscreen HTML5 Canvas and inject as `apple-touch-icon` & manifest icon.
+     */
+    function generateCustomAppIcons() {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // 1. Crisp White Background with Subtle Ink Frame
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.strokeStyle = '#0F1115';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(14, 14, size - 28, size - 28);
+
+        // 2. Black Cat Ears, Head, and Neck/Shoulders
+        ctx.fillStyle = '#0A0A0C';
+        ctx.strokeStyle = '#0A0A0C';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        // Left Ear
+        ctx.beginPath();
+        ctx.moveTo(88, 224);
+        ctx.quadraticCurveTo(64, 96, 114, 42);
+        ctx.quadraticCurveTo(166, 62, 198, 152);
+        ctx.closePath();
+        ctx.fill();
+
+        // Right Ear
+        ctx.beginPath();
+        ctx.moveTo(312, 156);
+        ctx.quadraticCurveTo(368, 72, 426, 66);
+        ctx.quadraticCurveTo(448, 140, 422, 232);
+        ctx.closePath();
+        ctx.fill();
+
+        // Rounded Cat Head
+        ctx.beginPath();
+        ctx.moveTo(88, 212);
+        ctx.bezierCurveTo(72, 315, 96, 412, 186, 434);
+        ctx.bezierCurveTo(256, 450, 346, 436, 396, 376);
+        ctx.bezierCurveTo(432, 332, 434, 272, 422, 222);
+        ctx.bezierCurveTo(378, 162, 326, 144, 256, 142);
+        ctx.bezierCurveTo(188, 140, 128, 162, 88, 212);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lower Neck / Base Silhouette
+        ctx.beginPath();
+        ctx.moveTo(142, 422);
+        ctx.quadraticCurveTo(256, 456, 366, 412);
+        ctx.lineTo(392, 498);
+        ctx.lineTo(116, 498);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp White Chin / Collar Curve Accent
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(148, 414);
+        ctx.quadraticCurveTo(256, 448, 362, 404);
+        ctx.stroke();
+
+        // 3. Large Pale-Yellow Oval Eyes with Hand-Drawn Ink Outlines
+        const drawCatEye = (cx, cy, rx, ry, tiltDeg) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate((tiltDeg * Math.PI) / 180);
+
+          // Pale yellow iris/eye
+          ctx.fillStyle = '#FEF9B0';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Slight organic ink outline
+          ctx.strokeStyle = '#0A0A0C';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx - 1, ry - 1, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.restore();
+        };
+
+        drawCatEye(172, 314, 62, 82, -6);
+        drawCatEye(326, 316, 62, 82, 5);
+
+        // 4. Crimson-Pink Question Mark on Left Ear / Forehead
+        ctx.save();
+        ctx.translate(148, 152);
+        ctx.rotate(-18 * Math.PI / 180);
+        ctx.fillStyle = '#D91B57';
+        ctx.strokeStyle = '#D91B57';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        // Question mark hook stem
+        ctx.lineWidth = 34;
+        ctx.beginPath();
+        ctx.moveTo(-24, -44);
+        ctx.bezierCurveTo(-24, -84, 34, -84, 34, -44);
+        ctx.bezierCurveTo(34, -14, 4, -4, 4, 24);
+        ctx.stroke();
+
+        // Question mark dot
+        ctx.beginPath();
+        ctx.arc(4, 66, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 5. Whisker Lines on Both Sides
+        ctx.strokeStyle = '#0A0A0C';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+
+        // Left whiskers
+        ctx.beginPath();
+        ctx.moveTo(28, 326);
+        ctx.lineTo(68, 330);
+        ctx.moveTo(24, 356);
+        ctx.lineTo(68, 354);
+        ctx.stroke();
+
+        // Right whiskers
+        ctx.beginPath();
+        ctx.moveTo(436, 332);
+        ctx.lineTo(482, 326);
+        ctx.moveTo(436, 356);
+        ctx.lineTo(484, 358);
+        ctx.stroke();
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+
+        const appleIcon = document.getElementById('appleTouchIcon');
+        const favIcon = document.getElementById('faviconIcon');
+        if (appleIcon) appleIcon.href = pngDataUrl;
+        if (favIcon) favIcon.href = pngDataUrl;
+
+        // Also attach a dynamic Web App Manifest for clean home-screen install
+        const manifestObj = {
+          name: 'IPF Worlds Road — 148 kg Bench',
+          short_name: 'Worlds 148',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#FFFFFF',
+          theme_color: '#FFFFFF',
+          icons: [
+            {
+              src: pngDataUrl,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable',
+            },
+          ],
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestEl = document.getElementById('webManifest');
+        if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+      } catch (err) {
+        console.warn('Icon generation skipped:', err);
+      }
+    }
+
+    /**
+     * Web Audio API Tactile Sound Synthesizer (Zero external files, iOS Safari safe)
+     */
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function updateSoundButtonUI() {
+      const btn = document.getElementById('btnSoundToggle');
+      if (!btn) return;
+      if (appState.soundEnabled) {
+        btn.className = 'p-2.5 rounded-xl bg-white border border-rose-500/35 text-accent hover:bg-rose-50 active:scale-95 transition shadow-xs';
+        btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>`;
+      } else {
+        btn.className = 'p-2.5 rounded-xl bg-white border border-borderSubtle text-gray-400 hover:text-gray-600 active:scale-95 transition shadow-xs';
+        btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" /></svg>`;
+      }
+    }
+
+    function toggleSoundEffects() {
+      appState.soundEnabled = !appState.soundEnabled;
+      saveState();
+      updateSoundButtonUI();
+      if (appState.soundEnabled) {
+        playSoundEffect('set_check');
+        showToast('Sound Effects ON');
+      } else {
+        showToast('Sound Effects Muted');
+      }
+    }
+
+    function playSoundEffect(type) {
+      if (!appState.soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const playNote = (freq, startTime, duration, oscType = 'triangle', peakGain = 0.22) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = oscType;
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.exponentialRampToValueAtTime(peakGain, startTime + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.02);
+        };
+
+        if (type === 'set_check') {
+          playNote(150, now, 0.08, 'sine', 0.25);
+          playNote(587.33, now, 0.14, 'triangle', 0.2);       // D5
+          playNote(880.00, now + 0.065, 0.22, 'sine', 0.22); // A5
+        } else if (type === 'exercise_complete') {
+          playNote(523.25, now, 0.18, 'triangle', 0.2);        // C5
+          playNote(659.25, now + 0.07, 0.2, 'triangle', 0.2);  // E5
+          playNote(1046.50, now + 0.14, 0.34, 'sine', 0.25);   // C6
+        } else if (type === 'workout_complete') {
+          playNote(523.25, now, 0.22, 'triangle', 0.24);       // C5
+          playNote(659.25, now + 0.09, 0.22, 'triangle', 0.24);// E5
+          playNote(783.99, now + 0.18, 0.24, 'triangle', 0.24);// G5
+          playNote(1046.50, now + 0.28, 0.55, 'sine', 0.3);    // C6
+          playNote(261.63, now + 0.28, 0.55, 'sine', 0.2);     // C4 warm bass
+        } else if (type === 'uncheck') {
+          playNote(392.00, now, 0.08, 'sine', 0.12);
+          playNote(293.66, now + 0.04, 0.1, 'sine', 0.1);
+        } else if (type === 'timer_done') {
+          playNote(880, now, 0.14, 'square', 0.16);
+          playNote(880, now + 0.2, 0.14, 'square', 0.16);
+          playNote(1174.66, now + 0.4, 0.32, 'triangle', 0.26);
+        }
+      } catch (e) {
+        // Ignore audio errors if blocked
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          maxes: { ...defaultState.maxes, ...(parsed.maxes || {}) },
+          logs: parsed.logs || {},
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Storage save error', e);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    /**
+     * Determine Block Number & Week-in-Cycle (1, 2, 3 = Build, 4 = Deload)
+     * based on `appState.blockStart`.
+     */
+    function getCycleInfo(dateObj) {
+      const startMonday = getMondayOfWeek(parseDateKey(appState.blockStart));
+      const targetMonday = getMondayOfWeek(dateObj);
+      const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+      const weekDiff = Math.floor((targetMonday - startMonday) / msPerWeek);
+      const normalizedWeeks = Math.max(0, weekDiff);
+      const blockNum = Math.floor(normalizedWeeks / 4) + 1;
+      const weekInBlock = (normalizedWeeks % 4) + 1; // 1, 2, 3, or 4
+      const isDeload = weekInBlock === 4;
+
+      // Progressive wave addition (+2.5kg/wk across Weeks 1-3, plus +2.5kg per completed block)
+      const blockCarryOver = (blockNum - 1) * 2.5;
+      const weeklyAdd = isDeload ? 0 : (weekInBlock - 1) * 2.5 + blockCarryOver;
+
+      const labels = {
+        1: 'Week 1 • Accumulation',
+        2: 'Week 2 • Progressive Overload (+2.5 kg)',
+        3: 'Week 3 • Peak Intensity (+5 kg)',
+        4: 'Week 4 • Deload & Recovery (~67.5%)',
+      };
+
+      return {
+        blockNum,
+        weekInBlock,
+        isDeload,
+        weeklyAdd,
+        label: `Block ${blockNum} • ${labels[weekInBlock]}`,
+      };
+    }
+
+    /**
+     * Build the exact 4-Day Program (Mon=1, Wed=3, Fri=5, Sun=0)
+     * with calculated weights in kg rounded to 2.5 kg.
+     */
+    function getWorkoutForDate(dateObj) {
+      const dow = dateObj.getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+      const cycle = getCycleInfo(dateObj);
+      const { squat, bench, deadlift, inclineDB } = appState.maxes;
+
+      // Helper to calculate working load
+      const calcLoad = (base1RM, pct, isMainCompound = true) => {
+        if (cycle.isDeload) {
+          return roundTo2_5(base1RM * 0.675);
+        }
+        const raw = base1RM * pct + (isMainCompound ? cycle.weeklyAdd : Math.floor(cycle.weeklyAdd / 2));
+        return roundTo2_5(raw);
+      };
+
+      // MONDAY: Squat & Bench (Quad/Out-of-Hole + Mid-Press Focus)
+      if (dow === 1) {
+        return {
+          dayName: 'Monday',
+          title: 'Squat & Bench — Quad & Mid-Press',
+          focusTag: 'Primary Squat + Close-Grip Bench',
+          capMinutes: 72,
+          cue: 'Focus on bracing hard before descent and driving upper back into the bar out of the hole.',
+          exercises: [
+            {
+              id: 'mon_squat',
+              name: 'Low-Bar Competition Squat',
+              category: 'Main Lift',
+              sets: cycle.isDeload ? 3 : 4,
+              reps: cycle.isDeload ? '4 reps' : '4–5 reps',
+              weightText: `${calcLoad(squat, 0.78)} kg`,
+              intensityNote: cycle.isDeload ? '~67.5% (Deload)' : '~78% + wave',
+              rpe: cycle.isDeload ? 'RPE 6' : 'RPE 7.5–8.5',
+              restSec: 210,
+              restLabel: '3–4 min',
+              tip: 'Controlled eccentric, explosive drive out of the bottom.',
+            },
+            {
+              id: 'mon_cgbp',
+              name: 'Close-Grip Bench Press (Mid-Grip Paused)',
+              category: 'Bench Overload',
+              sets: cycle.isDeload ? 3 : 4,
+              reps: '5–6 reps',
+              weightText: `${calcLoad(bench, 0.75)} kg`,
+              intensityNote: cycle.isDeload ? '~67.5% (Deload)' : '~75% + wave',
+              rpe: cycle.isDeload ? 'RPE 6' : 'RPE 8',
+              restSec: 180,
+              restLabel: '3 min',
+              tip: '1-sec pause on chest; elbows tucked ~45° to build mid-range lockout without elbow strain.',
+            },
+            {
+              id: 'mon_row',
+              name: 'Chest-Supported Row',
+              category: 'Upper Back',
+              sets: cycle.isDeload ? 2 : 3,
+              reps: '8–10 reps',
+              weightText: 'RPE 8 Load',
+              intensityNote: 'Strict scapular retraction',
+              rpe: 'RPE 8',
+              restSec: 105,
+              restLabel: '90–120s',
+              tip: 'Protects lower back before Wednesday deadlifts while building shelf stability.',
+            },
+            {
+              id: 'mon_curl',
+              name: 'Hammer or EZ-Bar Curl',
+              category: 'Biceps',
+              sets: cycle.isDeload ? 2 : 3,
+              reps: '10–12 reps',
+              weightText: 'RPE 8–9 Load',
+              intensityNote: 'Elbow-friendly hypertrophy',
+              rpe: 'RPE 8–9',
+              restSec: 90,
+              restLabel: '90s',
+              tip: 'Controlled tempo; supports elbow tendon health for heavy benching.',
+            },
+          ],
+        };
+      }
+
+      // WEDNESDAY: Bench & Deadlift (Comp Press + Floor Drive)
+      if (dow === 3) {
+        return {
+          dayName: 'Wednesday',
+          title: 'Bench & Deadlift — Comp Press & Floor',
+          focusTag: 'Competition Bench + Conventional Pull',
+          capMinutes: 72,
+          cue: 'Comp bench priority: crisp pause on chest, aggressive leg drive into mid-range press.',
+          exercises: [
+            {
+              id: 'wed_bench',
+              name: 'Competition Bench Press (Paused)',
+              category: 'Main Lift',
+              sets: cycle.isDeload ? 3 : 4,
+              reps: cycle.isDeload ? '3 reps' : '3–5 reps',
+              weightText: `${calcLoad(bench, 0.81)} kg`,
+              intensityNote: cycle.isDeload ? '~67.5% (Deload)' : '~81% + wave',
+              rpe: cycle.isDeload ? 'RPE 6' : 'RPE 8–8.5',
+              restSec: 210,
+              restLabel: '3–4 min',
+              tip: 'Road to 148 kg: keep wrists stacked and drive bar back toward face off the chest.',
+            },
+            {
+              id: 'wed_deadlift',
+              name: 'Conventional Deadlift (or 2–3cm Deficit)',
+              category: 'Main Lift',
+              sets: cycle.isDeload ? 2 : 3,
+              reps: '3–4 reps',
+              weightText: `${calcLoad(deadlift, 0.78)} kg`,
+              intensityNote: cycle.isDeload ? '~67.5% (Deload)' : '~78% + wave',
+              rpe: cycle.isDeload ? 'RPE 6' : 'RPE 7.5–8',
+              restSec: 210,
+              restLabel: '3–4 min',
+              tip: 'Pull slack out of the bar, push the floor away with quads to fix floor stalls.',
+            },
+            {
+              id: 'wed_lat',
+              name: 'Lat Pulldown or Weighted Pull-Up',
+              category: 'Lats / Back',
+              sets: cycle.isDeload ? 2 : 3,
+              reps: '8–12 reps',
+              weightText: 'RPE 8 Load',
+              intensityNote: 'Full stretch & lats tight',
+              rpe: 'RPE 8',
+              restSec: 105,
+              restLabel: '90–120s',
+              tip: 'Strong lats keep the bar close on deadlifts and stabilize the bench descent.',
+            },
+            {
+              id: 'wed_facepull',
+              name: 'Cable / Band Face Pull or Rear Delt Fly',
+              category: 'Shoulder Health',
+              sets: cycle.isDeload ? 2 : 3,
+              reps: '12–15 reps',
+              weightText: 'Moderate',
+              intensityNote: 'External rotation focus',
+              rpe: 'RPE 8',
+              restSec: 90,
+              restLabel: '90s',
+              tip: 'Balances high-frequency pressing volume.',
+            },
+          ],
+        };
+      }
+
+      // FRIDAY: Squat & Upper (Hole Drive + Incline DB Press)
+      if (dow === 5) {
+        const dbWeight = cycle.isDeload ? roundTo2_5(inclineDB * 0.8) : inclineDB;
+        return {
+          dayName: 'Friday',
+          title: 'Squat & Upper — Hole Drive & Incline',
+          focusTag: 'Paused Squat + Incline DB Press',
+          capMinutes: 72,
+          cue: 'Own the bottom 2 inches of the squat. Keep tension on quads during the 2-second pause.',
+          exercises: [
+            {
+              id: 'fri_psquat',
+              name: 'Paused Low-Bar Squat (2-Sec Pause in Hole)',
+              category: 'Sticking-Point Fix',
+              sets: cycle.isDeload ? 2 : 3,
+              reps: '4 reps',
+              weightText: `${calcLoad(squat, 0.725)} kg`,
+              intensityNote: cycle.isDeload ? '~65% (Deload)' : '~72.5% + wave',
+              rpe: cycle.isDeload ? 'RPE 6' : 'RPE 7.5–8',
+              restSec: 210,
+              restLabel: '3–4 min',
+              tip: 'Count full "1-one-thousand, 2-one-thousand" at depth without relaxing.',
+            },
+            {
+              id: 'fri_incline',
+              name: 'Incline Dumbbell Press',
+              category: 'Upper Hypertrophy',
+              sets: cycle.isDeload ? 2 : 4,
+              reps: '6–8 reps',
+              weightText: `${dbWeight} kg / hand`,
+              intensityNote: 'Controlled touch & press',
+              rpe: cycle.isDeload ? 'RPE 6' : 'RPE 8–8.5',
+              restSec: 150,
+              restLabel: '2–3 min',
+              tip: 'Builds upper-chest & front-delt horsepower for mid-press sticking points.',
+            },
+            {
+              id: 'fri_incline_curl',
+              name: 'Incline Dumbbell Curl',
+              category: 'Biceps',
+              sets: cycle.isDeload ? 2 : 3,
+              reps: '10–12 reps',
+              weightText: 'RPE 8–9 Load',
+              intensityNote: 'Full stretched position',
+              rpe: 'RPE 8–9',
+              restSec: 90,
+              restLabel: '90s',
+              tip: 'Keep elbows pinned back; zero momentum.',
+            },
+            {
+              id: 'fri_abs',
+              name: 'Ab Rollout or Cable Crunch',
+              category: 'Core Bracing',
+              sets: cycle.isDeload ? 2 : 3,
+              reps: '10–15 reps',
+              weightText: 'Bodyweight / Mod',
+              intensityNote: 'Ribs down brace',
+              rpe: 'RPE 8',
+              restSec: 90,
+              restLabel: '90s',
+              tip: 'Directly carries over to intra-abdominal pressure on heavy low-bar squats.',
+            },
+          ],
+        };
+      }
+
+      // SUNDAY: Deadlift & Lockout (Finish + Elbow-Safe Tricep Overload)
+      if (dow === 0) {
+        return {
+          dayName: 'Sunday',
+          title: 'Deadlift & Lockout — Finish & Press',
+          focusTag: 'Heavy Deadlift + Larsen / Pin Press',
+          capMinutes: 72,
+          cue: 'Finish deadlifts by driving hips through cleanly. Overload bench lockout without elbow stress.',
+          exercises: [
+            {
+              id: 'sun_dl',
+              name: 'Conventional Deadlift (Top Set + Back-Offs)',
+              category: 'Main Lift',
+              sets: cycle.isDeload ? 2 : 3,
+              reps: '3–5 reps',
+              weightText: `${calcLoad(deadlift, 0.81)} kg`,
+              intensityNote: cycle.isDeload ? '~67.5% (Deload)' : '~81% + wave',
+              rpe: cycle.isDeload ? 'RPE 6' : 'RPE 8–8.5',
+              restSec: 210,
+              restLabel: '3–4 min',
+              tip: 'Wedge hips in, keep lats locked, and snap glutes through at knee height.',
+            },
+            {
+              id: 'sun_larsen',
+              name: 'Larsen Press or Mid-Range Pin Press',
+              category: 'Lockout Overload',
+              sets: cycle.isDeload ? 2 : 4,
+              reps: '4–6 reps',
+              weightText: `${calcLoad(bench, 0.775)} kg`,
+              intensityNote: cycle.isDeload ? '~67.5% (Deload)' : '~77.5% + wave',
+              rpe: cycle.isDeload ? 'RPE 6' : 'RPE 8',
+              restSec: 180,
+              restLabel: '3 min',
+              tip: 'Replaces dips/extensions to overload triceps & lockout safely without elbow pain.',
+            },
+            {
+              id: 'sun_cablerow',
+              name: 'Seated Cable Row',
+              category: 'Upper Back',
+              sets: cycle.isDeload ? 2 : 3,
+              reps: '8–10 reps',
+              weightText: 'RPE 8 Load',
+              intensityNote: 'Pause at sternum',
+              rpe: 'RPE 8',
+              restSec: 105,
+              restLabel: '90–120s',
+              tip: 'Reinforces upper-back posture for deadlift lockout.',
+            },
+            {
+              id: 'sun_bbcurl',
+              name: 'Cable or Barbell Bicep Curl',
+              category: 'Biceps',
+              sets: cycle.isDeload ? 2 : 3,
+              reps: '10–12 reps',
+              weightText: 'RPE 8–9 Load',
+              intensityNote: 'Strict form',
+              rpe: 'RPE 8–9',
+              restSec: 90,
+              restLabel: '90s',
+              tip: 'Caps off weekly bicep volume cleanly.',
+            },
+          ],
+        };
+      }
+
+      // REST DAYS (Tue=2, Thu=4, Sat=6)
+      const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      return {
+        dayName: dayNames[dow],
+        isRest: true,
+        title: 'Active Recovery & Growth Day',
+        cue: 'Strength adaptations happen between sessions. Prioritize protein, sleep, and joint recovery.',
+      };
+    }
+
+    /**
+     * Check if a given date has any ticked sets or is marked completed
+     */
+    function getCompletionStatus(dateKey) {
+      const dateObj = parseDateKey(dateKey);
+      const workout = getWorkoutForDate(dateObj);
+      if (workout.isRest) return { isRest: true, totalSets: 0, doneSets: 0, isComplete: false };
+
+      const log = appState.logs[dateKey] || { completedSets: {} };
+      let totalSets = 0;
+      let doneSets = 0;
+      workout.exercises.forEach((ex, exIdx) => {
+        for (let s = 0; s < ex.sets; s++) {
+          totalSets++;
+          if (log.completedSets && log.completedSets[`${exIdx}_${s}`]) {
+            doneSets++;
+          }
+        }
+      });
+      return {
+        isRest: false,
+        totalSets,
+        doneSets,
+        isComplete: totalSets > 0 && doneSets === totalSets,
+      };
+    }
+
+    /**
+     * Render Top Lift Stats & Worlds Countdown
+     */
+    function renderTopStats() {
+      const { squat, bench, deadlift, benchGoal } = appState.maxes;
+      const total = squat + bench + deadlift;
+      const benchPct = Math.min(100, Math.round((bench / benchGoal) * 100));
+
+      // Countdown to target date
+      const target = parseDateKey(appState.targetDate);
+      const diffDays = Math.max(0, Math.ceil((target - TODAY) / (1000 * 60 * 60 * 24)));
+      const weeksLeft = Math.floor(diffDays / 7);
+      document.getElementById('countdownBadge').textContent = `${weeksLeft}w to Qualifier`;
+
+      const statsGrid = document.getElementById('liftStatsGrid');
+      statsGrid.innerHTML = `
+        <div class="bg-surface border border-borderSubtle rounded-xl p-2.5">
+          <div class="text-[10px] font-extrabold uppercase text-gray-500">Squat</div>
+          <div class="text-base font-black text-ink mt-0.5">${squat} <span class="text-xs font-bold text-gray-400">kg</span></div>
+          <div class="text-[10px] text-amber-600 font-bold mt-0.5">Hole Focus</div>
+        </div>
+        <div class="bg-surface border border-rose-500/40 rounded-xl p-2.5 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase text-accent">Bench</span>
+            <span class="text-[10px] font-bold text-gray-500">${benchPct}%</span>
+          </div>
+          <div class="text-base font-black text-ink mt-0.5">${bench} <span class="text-xs font-bold text-gray-400">/ ${benchGoal}</span></div>
+          <div class="w-full h-1.5 bg-gray-200 rounded-full mt-1.5 overflow-hidden">
+            <div class="h-full bg-accent rounded-full" style="width: ${benchPct}%"></div>
+          </div>
+        </div>
+        <div class="bg-surface border border-borderSubtle rounded-xl p-2.5">
+          <div class="text-[10px] font-extrabold uppercase text-gray-500">Deadlift</div>
+          <div class="text-base font-black text-ink mt-0.5">${deadlift} <span class="text-xs font-bold text-gray-400">kg</span></div>
+          <div class="text-[10px] text-gray-500 font-bold mt-0.5">Total: ${total} kg</div>
+        </div>
+      `;
+    }
+
+    /**
+     * Render Calendar (Week Strip or Full Month Grid) — Japanese Aesthetic
+     */
+    function renderCalendar() {
+      const selDate = parseDateKey(selectedDateKey);
+      const cycle = getCycleInfo(selDate);
+      document.getElementById('blockCycleSubtitle').textContent = cycle.label;
+
+      if (calendarView === 'week') {
+        document.getElementById('weekStripView').classList.remove('hidden');
+        document.getElementById('monthGridView').classList.add('hidden');
+
+        const monday = getMondayOfWeek(selDate);
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+
+        const jpTitle = `${monday.getFullYear()}年 ${monday.getMonth() + 1}月${monday.getDate()}日 – ${sunday.getMonth() + 1}月${sunday.getDate()}日`;
+        document.getElementById('calendarTitle').textContent = jpTitle;
+
+        const jpDayLabels = ['月', '火', '水', '木', '金', '土', '日'];
+        let html = '';
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(monday);
+          d.setDate(monday.getDate() + i);
+          const key = toDateKey(d);
+          const status = getCompletionStatus(key);
+          const isSelected = key === selectedDateKey;
+          const isToday = key === TODAY_KEY;
+
+          let ringClass = isSelected
+            ? 'bg-ink text-white border-ink shadow-md'
+            : isToday
+            ? 'bg-white text-ink border-accent ring-1 ring-accent/30'
+            : 'bg-white/90 text-ink border-borderSubtle hover:bg-gray-50';
+
+          let dotHtml = '';
+          if (status.isComplete) {
+            dotHtml = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>`;
+          } else if (!status.isRest) {
+            dotHtml = `<span class="w-2 h-2 rounded-full bg-accent"></span>`;
+          } else {
+            dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-gray-300"></span>`;
+          }
+
+          const dayLabelColor = isSelected
+            ? 'text-rose-300'
+            : i === 6
+            ? 'text-accent'
+            : 'text-gray-500';
+
+          html += `
+            <button onclick="selectDate('${key}')" class="flex flex-col items-center justify-between py-2.5 px-1 rounded-xl border transition active:scale-95 ${ringClass}">
+              <span class="text-[11px] font-black font-jp ${dayLabelColor}">${jpDayLabels[i]}</span>
+              <span class="text-sm font-black my-1">${d.getDate()}</span>
+              ${dotHtml}
+            </button>
+          `;
+        }
+        document.getElementById('weekStripView').innerHTML = html;
+      } else {
+        document.getElementById('weekStripView').classList.add('hidden');
+        document.getElementById('monthGridView').classList.remove('hidden');
+
+        const year = displayedMonthDate.getFullYear();
+        const month = displayedMonthDate.getMonth();
+        document.getElementById('calendarTitle').textContent = `${year}年 ${month + 1}月`;
+
+        const firstDay = new Date(year, month, 1);
+        const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1; // Mon=0 ... Sun=6
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        let cells = '';
+        for (let blank = 0; blank < startOffset; blank++) {
+          cells += `<div class="h-11 rounded-xl bg-gray-100/60"></div>`;
+        }
+
+        for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+          const d = new Date(year, month, dayNum);
+          const key = toDateKey(d);
+          const status = getCompletionStatus(key);
+          const isSelected = key === selectedDateKey;
+          const isToday = key === TODAY_KEY;
+
+          let bg = isSelected
+            ? 'bg-ink text-white border-ink font-black shadow-xs'
+            : isToday
+            ? 'bg-white border-accent text-ink font-black'
+            : status.isRest
+            ? 'bg-gray-50/80 border-transparent text-gray-400'
+            : 'bg-white border-borderSubtle text-ink font-bold';
+
+          let badge = '';
+          if (status.isComplete) {
+            badge = `<span class="text-[9px] leading-none text-emerald-500 font-black">✓</span>`;
+          } else if (!status.isRest) {
+            badge = `<span class="w-1.5 h-1.5 rounded-full bg-accent"></span>`;
+          }
+
+          cells += `
+            <button onclick="selectDate('${key}')" class="h-11 rounded-xl border flex flex-col items-center justify-center gap-0.5 text-xs transition active:scale-95 ${bg}">
+              <span>${dayNum}</span>
+              ${badge}
+            </button>
+          `;
+        }
+        document.getElementById('monthDaysGrid').innerHTML = cells;
+      }
+    }
+
+    /**
+     * Render Selected Date's Workout Checklist or Rest Day Card
+     */
+    function renderWorkoutView() {
+      const dateObj = parseDateKey(selectedDateKey);
+      const workout = getWorkoutForDate(dateObj);
+      const container = document.getElementById('workoutContainer');
+      const formattedDate = dateObj.toLocaleDateString('en-AU', {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+      });
+
+      if (workout.isRest) {
+        // Find next training day
+        let nextTrainDate = new Date(dateObj);
+        for (let i = 1; i <= 3; i++) {
+          nextTrainDate.setDate(dateObj.getDate() + 1);
+          if (!getWorkoutForDate(nextTrainDate).isRest) break;
+        }
+        const nextWorkout = getWorkoutForDate(nextTrainDate);
+        const nextKey = toDateKey(nextTrainDate);
+
+        container.innerHTML = `
+          <div class="frosted-card border border-borderSubtle rounded-2xl p-5 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold">
+                Rest & Recovery Day
+              </span>
+              <span class="text-xs font-bold text-gray-500">${formattedDate}</span>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-black text-ink">${workout.title}</h3>
+              <p class="text-sm text-gray-600 mt-1">${workout.cue}</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div class="bg-surface border border-borderSubtle rounded-xl p-3">
+                <div class="text-[10px] font-extrabold uppercase text-gray-500">Protein & Calories</div>
+                <div class="text-xs font-black text-ink mt-1">140–160g Protein</div>
+                <div class="text-[11px] text-gray-500">Steady ~68 kg BW</div>
+              </div>
+              <div class="bg-surface border border-borderSubtle rounded-xl p-3">
+                <div class="text-[10px] font-extrabold uppercase text-gray-500">Elbow & Joint Care</div>
+                <div class="text-xs font-black text-ink mt-1">Zero Pressing</div>
+                <div class="text-[11px] text-gray-500">Light mobility / walk</div>
+              </div>
+            </div>
+
+            <button onclick="selectDate('${nextKey}')" class="w-full py-3 rounded-xl bg-white hover:bg-gray-50 border border-borderSubtle text-xs font-extrabold text-accent flex items-center justify-center gap-2 transition active:scale-98 shadow-xs">
+              <span>Preview Next Session: ${nextWorkout.dayName} (${nextWorkout.focusTag})</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Active Training Day (Mon / Wed / Fri / Sun)
+      const status = getCompletionStatus(selectedDateKey);
+      const pct = status.totalSets > 0 ? Math.round((status.doneSets / status.totalSets) * 100) : 0;
+      const log = appState.logs[selectedDateKey] || { completedSets: {}, notes: '' };
+
+      let exercisesHtml = workout.exercises
+        .map((ex, exIdx) => {
+          let allExDone = true;
+          let setsButtons = '';
+
+          for (let s = 0; s < ex.sets; s++) {
+            const setKey = `${exIdx}_${s}`;
+            const checked = !!(log.completedSets && log.completedSets[setKey]);
+            if (!checked) allExDone = false;
+
+            setsButtons += `
+              <button
+                onclick="toggleSet('${selectedDateKey}', ${exIdx}, ${s}, ${ex.restSec})"
+                class="flex-1 min-w-[64px] py-3 px-2 rounded-xl border font-extrabold text-xs flex flex-col items-center justify-center gap-1 transition active:scale-95 ${
+                  checked
+                    ? 'bg-emerald-50 border-emerald-500 text-emerald-700 shadow-xs'
+                    : 'bg-white border-borderSubtle text-ink hover:border-gray-300'
+                }"
+              >
+                <span class="text-[10px] uppercase tracking-wider opacity-70">Set ${s + 1}</span>
+                <span class="flex items-center gap-1 text-sm font-black">
+                  ${
+                    checked
+                      ? '<svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+                      : ex.reps.split(' ')[0]
+                  }
+                </span>
+              </button>
+            `;
+          }
+
+          return `
+            <div class="frosted-card border ${allExDone ? 'border-emerald-400' : 'border-borderSubtle'} rounded-2xl p-4 space-y-3 transition shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 border border-borderSubtle">
+                      ${ex.category}
+                    </span>
+                    <span class="text-[11px] font-bold text-gray-500">Rest ${ex.restLabel}</span>
+                  </div>
+                  <h4 class="text-base font-black text-ink leading-snug ${allExDone ? 'line-through text-gray-400' : ''}">
+                    ${exIdx + 1}. ${ex.name}
+                  </h4>
+                </div>
+
+                <button
+                  onclick="toggleAllExerciseSets('${selectedDateKey}', ${exIdx}, ${ex.sets})"
+                  aria-label="Complete all sets"
+                  class="p-2.5 rounded-xl border transition active:scale-90 ${
+                    allExDone
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                      : 'bg-white border-borderSubtle text-gray-400 hover:text-ink'
+                  }"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Target Weight & Rep Prescription Strip -->
+              <div class="flex items-center justify-between bg-surface border border-borderSubtle rounded-xl px-3 py-2">
+                <div>
+                  <div class="text-[10px] font-extrabold uppercase text-gray-500">Target Load</div>
+                  <div class="text-sm font-black text-accent">${ex.weightText}</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-[10px] font-extrabold uppercase text-gray-500">Volume</div>
+                  <div class="text-sm font-black text-ink">${ex.sets} × ${ex.reps}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[10px] font-extrabold uppercase text-gray-500">Target</div>
+                  <div class="text-xs font-extrabold text-gray-700">${ex.rpe}</div>
+                </div>
+              </div>
+
+              <p class="text-xs text-gray-600 leading-relaxed">💡 ${ex.tip}</p>
+
+              <!-- Tap-to-Tick Sets Row -->
+              <div class="flex items-center gap-2 pt-0.5">
+                ${setsButtons}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.innerHTML = `
+        <!-- Session Overview Header Card -->
+        <div class="frosted-card border border-borderSubtle rounded-2xl p-4 space-y-3 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-accent">${formattedDate}</span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface border border-borderSubtle text-[11px] font-extrabold text-gray-700">
+              ⏱ ${workout.capMinutes} Min Cap
+            </span>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-black text-ink leading-tight">${workout.title}</h3>
+            <p class="text-xs text-gray-600 mt-1">${workout.cue}</p>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-extrabold">
+              <span class="text-gray-600">Workout Progress</span>
+              <span class="${pct === 100 ? 'text-emerald-600' : 'text-ink'}">${status.doneSets} / ${status.totalSets} sets (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden border border-borderSubtle">
+              <div class="h-full transition-all duration-300 rounded-full ${pct === 100 ? 'bg-emerald-500' : 'bg-accent'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exercise Cards -->
+        <div class="space-y-3">
+          ${exercisesHtml}
+        </div>
+
+        <!-- Session Log & Notes -->
+        <div class="frosted-card border border-borderSubtle rounded-2xl p-4 space-y-2.5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <label for="sessionNotes" class="text-xs font-extrabold uppercase tracking-wider text-gray-500">Session Notes / Top Set Log</label>
+            <button onclick="markWholeWorkoutDone('${selectedDateKey}')" class="text-xs font-extrabold text-emerald-600 hover:underline">
+              ${pct === 100 ? '✓ Session Completed' : 'Tick All Done'}
+            </button>
+          </div>
+          <textarea
+            id="sessionNotes"
+            rows="2"
+            onchange="saveSessionNotes('${selectedDateKey}', this.value)"
+            placeholder="E.g., Squat felt fast out of hole, bench RPE 8, elbows felt 100%..."
+            class="w-full bg-white border border-borderSubtle rounded-xl p-3 text-xs text-ink placeholder-gray-400 focus:outline-none focus:border-accent"
+          >${log.notes || ''}</textarea>
+        </div>
+      `;
+    }
+
+    /**
+     * Interactive Actions
+     */
+    function selectDate(key) {
+      selectedDateKey = key;
+      const d = parseDateKey(key);
+      displayedMonthDate = new Date(d.getFullYear(), d.getMonth(), 1);
+      renderCalendar();
+      renderWorkoutView();
+    }
+
+    function jumpToToday() {
+      selectDate(TODAY_KEY);
+      showToast('Jumped to Today');
+    }
+
+    function setCalendarView(mode) {
+      calendarView = mode;
+      const tabWeek = document.getElementById('tabWeek');
+      const tabMonth = document.getElementById('tabMonth');
+      if (mode === 'week') {
+        tabWeek.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-ink text-white shadow-xs';
+        tabMonth.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-gray-500';
+      } else {
+        tabMonth.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-ink text-white shadow-xs';
+        tabWeek.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-gray-500';
+      }
+      renderCalendar();
+    }
+
+    function shiftCalendar(dir) {
+      if (calendarView === 'week') {
+        const d = parseDateKey(selectedDateKey);
+        d.setDate(d.getDate() + dir * 7);
+        selectDate(toDateKey(d));
+      } else {
+        displayedMonthDate.setMonth(displayedMonthDate.getMonth() + dir);
+        renderCalendar();
+      }
+    }
+
+    function toggleSet(dateKey, exIdx, setIdx, suggestedRestSec) {
+      if (!appState.logs[dateKey]) {
+        appState.logs[dateKey] = { completedSets: {}, notes: '' };
+      }
+      const key = `${exIdx}_${setIdx}`;
+      const wasChecked = !!appState.logs[dateKey].completedSets[key];
+      const workout = getWorkoutForDate(parseDateKey(dateKey));
+
+      if (wasChecked) {
+        delete appState.logs[dateKey].completedSets[key];
+        playSoundEffect('uncheck');
+      } else {
+        appState.logs[dateKey].completedSets[key] = true;
+        // Automatically start rest timer when a set is ticked off
+        if (suggestedRestSec) {
+          startRestTimer(suggestedRestSec);
+        }
+      }
+
+      saveState();
+      renderCalendar();
+      renderWorkoutView();
+
+      if (!wasChecked) {
+        const status = getCompletionStatus(dateKey);
+        const ex = workout.exercises && workout.exercises[exIdx];
+        let allExSetsDone = true;
+        if (ex) {
+          for (let s = 0; s < ex.sets; s++) {
+            if (!appState.logs[dateKey].completedSets[`${exIdx}_${s}`]) {
+              allExSetsDone = false;
+              break;
+            }
+          }
+        }
+
+        if (status.isComplete) {
+          playSoundEffect('workout_complete');
+          showToast('🔥 Session Complete! Great work.');
+        } else if (allExSetsDone) {
+          playSoundEffect('exercise_complete');
+        } else {
+          playSoundEffect('set_check');
+        }
+      }
+    }
+
+    function toggleAllExerciseSets(dateKey, exIdx, totalSets) {
+      if (!appState.logs[dateKey]) {
+        appState.logs[dateKey] = { completedSets: {}, notes: '' };
+      }
+      let allChecked = true;
+      for (let s = 0; s < totalSets; s++) {
+        if (!appState.logs[dateKey].completedSets[`${exIdx}_${s}`]) {
+          allChecked = false;
+          break;
+        }
+      }
+      for (let s = 0; s < totalSets; s++) {
+        if (allChecked) {
+          delete appState.logs[dateKey].completedSets[`${exIdx}_${s}`];
+        } else {
+          appState.logs[dateKey].completedSets[`${exIdx}_${s}`] = true;
+        }
+      }
+      saveState();
+      renderCalendar();
+      renderWorkoutView();
+
+      if (allChecked) {
+        playSoundEffect('uncheck');
+      } else {
+        const status = getCompletionStatus(dateKey);
+        if (status.isComplete) {
+          playSoundEffect('workout_complete');
+          showToast('🔥 Session Complete! Great work.');
+        } else {
+          playSoundEffect('exercise_complete');
+        }
+      }
+    }
+
+    function markWholeWorkoutDone(dateKey) {
+      const workout = getWorkoutForDate(parseDateKey(dateKey));
+      if (workout.isRest) return;
+      if (!appState.logs[dateKey]) {
+        appState.logs[dateKey] = { completedSets: {}, notes: '' };
+      }
+      workout.exercises.forEach((ex, exIdx) => {
+        for (let s = 0; s < ex.sets; s++) {
+          appState.logs[dateKey].completedSets[`${exIdx}_${s}`] = true;
+        }
+      });
+      saveState();
+      renderCalendar();
+      renderWorkoutView();
+      playSoundEffect('workout_complete');
+      showToast('Workout marked complete!');
+    }
+
+    function saveSessionNotes(dateKey, text) {
+      if (!appState.logs[dateKey]) {
+        appState.logs[dateKey] = { completedSets: {}, notes: '' };
+      }
+      appState.logs[dateKey].notes = text;
+      saveState();
+      showToast('Notes saved');
+    }
+
+    /**
+     * Built-in Rest Timer with Web Audio Chime
+     */
+    let restInterval = null;
+    let remainingSeconds = 0;
+
+    function playTimerBeep() {
+      playSoundEffect('timer_done');
+    }
+
+    function updateTimerUI() {
+      const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+      const secs = String(remainingSeconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+    }
+
+    function startRestTimer(seconds) {
+      clearInterval(restInterval);
+      remainingSeconds = seconds;
+      updateTimerUI();
+
+      const indicator = document.getElementById('timerStatusIndicator');
+      indicator.className = 'w-2.5 h-2.5 rounded-full bg-accent timer-pulse';
+      document.getElementById('btnStopTimer').classList.remove('hidden');
+
+      restInterval = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+          clearInterval(restInterval);
+          remainingSeconds = 0;
+          updateTimerUI();
+          indicator.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+          document.getElementById('btnStopTimer').classList.add('hidden');
+          playTimerBeep();
+          showToast('⏱ Rest complete — hit your next set!');
+        } else {
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function stopRestTimer() {
+      clearInterval(restInterval);
+      remainingSeconds = 0;
+      updateTimerUI();
+      document.getElementById('timerStatusIndicator').className = 'w-2.5 h-2.5 rounded-full bg-gray-300';
+      document.getElementById('btnStopTimer').classList.add('hidden');
+    }
+
+    /**
+     * Settings Modal Logic
+     */
+    function openSettingsModal() {
+      document.getElementById('inputSquat').value = appState.maxes.squat;
+      document.getElementById('inputBench').value = appState.maxes.bench;
+      document.getElementById('inputDeadlift').value = appState.maxes.deadlift;
+      document.getElementById('inputBenchGoal').value = appState.maxes.benchGoal;
+      document.getElementById('inputInclineDB').value = appState.maxes.inclineDB;
+      document.getElementById('inputBlockStart').value = appState.blockStart;
+      document.getElementById('inputTargetDate').value = appState.targetDate;
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function saveSettings() {
+      appState.maxes.squat = parseFloat(document.getElementById('inputSquat').value) || 145;
+      appState.maxes.bench = parseFloat(document.getElementById('inputBench').value) || 130;
+      appState.maxes.deadlift = parseFloat(document.getElementById('inputDeadlift').value) || 190;
+      appState.maxes.benchGoal = parseFloat(document.getElementById('inputBenchGoal').value) || 148;
+      appState.maxes.inclineDB = parseFloat(document.getElementById('inputInclineDB').value) || 42.5;
+      appState.blockStart = document.getElementById('inputBlockStart').value || DEFAULT_BLOCK_START;
+      appState.targetDate = document.getElementById('inputTargetDate').value || '2027-10-15';
+
+      saveState();
+      closeSettingsModal();
+      renderTopStats();
+      renderCalendar();
+      renderWorkoutView();
+      showToast('Maxes & weights updated!');
+    }
+
+    /**
+     * Export 4-Week Block to Phone Calendar (.ICS file for Apple / Google Calendar)
+     */
+    function exportICS() {
+      const startMonday = getMondayOfWeek(parseDateKey(appState.blockStart));
+      let icsLines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//IPF Worlds Road//4-Day Powerlifting Tracker//EN',
+        'CALSCALE:GREGORIAN',
+      ];
+
+      // Export 8 weeks (2 full blocks) of Mon/Wed/Fri/Sun sessions
+      for (let dayOffset = 0; dayOffset < 56; dayOffset++) {
+        const d = new Date(startMonday);
+        d.setDate(startMonday.getDate() + dayOffset);
+        const workout = getWorkoutForDate(d);
+        if (workout.isRest) continue;
+
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const dtStart = `${y}${m}${day}T173000`;
+        const dtEnd = `${y}${m}${day}T184200`; // 72 min session
+
+        const desc = workout.exercises
+          .map((ex, idx) => `${idx + 1}. ${ex.name}: ${ex.sets}x${ex.reps} @ ${ex.weightText}`)
+          .join('\\n');
+
+        icsLines.push(
+          'BEGIN:VEVENT',
+          `UID:ipf-worlds-${y}${m}${day}@tracker.local`,
+          `DTSTAMP:${y}${m}${day}T000000Z`,
+          `DTSTART:${dtStart}`,
+          `DTEND:${dtEnd}`,
+          `SUMMARY:${workout.title} (72m Cap)`,
+          `DESCRIPTION:${desc}`,
+          'END:VEVENT'
+        );
+      }
+
+      icsLines.push('END:VCALENDAR');
+      const blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'IPF_Worlds_4Day_Program.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Calendar (.ics) downloaded!');
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      generateCustomAppIcons();
+      updateSoundButtonUI();
+      renderTopStats();
+      renderCalendar();
+      renderWorkoutView();
+    });
+  </script>
+</body>
+</html>
